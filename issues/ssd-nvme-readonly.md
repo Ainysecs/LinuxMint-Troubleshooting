@@ -111,7 +111,4 @@ Se o terminal ficar vazio durante o uso pesado, o problema foi 100% resolvido.
 
 ---
 
-**⚠️ Aviso de Isenção de Responsabilidade (Disclaimer)**
-> Eu não sou um engenheiro de sistemas ou técnico certificado. Os guias e soluções documentados aqui são baseados na minha experiência empírica. Encare este repositório como um diário de bordo técnico. Considere isso como uma última esperança antes de formatar o PC. Use por sua conta e risco.
-
-Documentado por Ainysecs em 03/12/2026.
+> Documentado por Ainysecs em 03/12/2026.
