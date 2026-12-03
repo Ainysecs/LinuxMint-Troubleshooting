@@ -95,6 +95,17 @@ sudo dmesg -w | grep -iE "nvme|I/O"
 
 Se o terminal ficar vazio durante o uso pesado, o problema foi 100% resolvido.
 
+---
+
+## 🌡️ Fator Térmico e Kernel Panic (Atualização)
+
+Após o firmware e os ajustes do GRUB, o sistema ainda apresentou Kernel Panic durante jogos pesados, caindo no prompt `(initramfs)`.
+O problema foi isolado como **superaquecimento do SSD NVMe** ou design térmico deficiente do notebook. Ao utilizar refrigeração externa, a estabilidade foi restaurada, sugerindo que o controlador do SSD perde a conexão PCIe ao atingir altas temperaturas.
+
+**Recomendação:** Em notebooks finos com Ryzen 7000, monitore a temperatura do SSD (`smartctl -A /dev/nvme0n1`) sob carga. Se passar de 75°C, considere usar bases refrigeradas ou acionar a garantia por falha de projeto térmico.
+
+---
+
 ## ⚠️ Boas Práticas
 
 * ❌ Evite usar "Suspender": Até que o bug seja 100% corrigido no kernel, desligue o notebook em vez de suspendê-lo.
