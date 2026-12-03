@@ -57,8 +57,8 @@ Para impedir que o SSD entre em modo de suspensão profunda e cause o erro novam
    ```text
    GRUB_CMDLINE_LINUX_DEFAULT="quiet splash nvme_core.default_ps_max_latency_us=0 pcie_aspm=off"
    ```
-   · nvme_core.default_ps_max_latency_us=0: Desativa os estados de baixa latência do SSD NVMe.
-   · pcie_aspm=off: Desativa o Active State Power Management (ASPM) do PCIe.
+   * nvme_core.default_ps_max_latency_us=0: Desativa os estados de baixa latência do SSD NVMe.
+   * pcie_aspm=off: Desativa o Active State Power Management (ASPM) do PCIe.
 3. Salve o arquivo e atualize o GRUB:
    ```bash
    sudo update-grub
