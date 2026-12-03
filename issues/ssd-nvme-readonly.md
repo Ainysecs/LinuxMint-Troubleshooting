@@ -97,17 +97,17 @@ Se o terminal ficar vazio durante o uso pesado, o problema foi 100% resolvido.
 
 ## ⚠️ Boas Práticas
 
-· ❌ Evite usar "Suspender": Até que o bug seja 100% corrigido no kernel, desligue o notebook em vez de suspendê-lo.
-· ❌ Evite desligamentos forçados: Segurar o botão de power gera o "dirty bit", o que agrava a corrupção do disco.
-· 🔄 Atualize a BIOS: Fabricantes (Lenovo, Acer, Asus) lançaram atualizações de microcódigo (AGESA) que melhoram a estabilidade de energia.
+* ❌ Evite usar "Suspender": Até que o bug seja 100% corrigido no kernel, desligue o notebook em vez de suspendê-lo.
+* ❌ Evite desligamentos forçados: Segurar o botão de power gera o "dirty bit", o que agrava a corrupção do disco.
+* 🔄 Atualize a BIOS: Fabricantes (Lenovo, Acer, Asus) lançaram atualizações de microcódigo (AGESA) que melhoram a estabilidade de energia.
 
 ---
 
 ## 📚 Referências
 
-· Arch Wiki - NVMe Power Management
-· Kernel Bugzilla - AMD Ryzen 7000 NVMe Timeouts
-· Discussões da comunidade Linux Mint sobre o hardware
+* Arch Wiki - NVMe Power Management
+* Kernel Bugzilla - AMD Ryzen 7000 NVMe Timeouts
+* Discussões da comunidade Linux Mint sobre o hardware
 
 ---
 
