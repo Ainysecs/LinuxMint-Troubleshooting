@@ -52,3 +52,5 @@ Caso seja viável, poderá ser adicionado algumas destas pastas no futuro:
 
 ## ⚠️ Aviso de Isenção de Responsabilidade (Disclaimer)
 Eu não sou um engenheiro de sistemas ou técnico certificado. Os guias e soluções documentados aqui são baseados na minha experiência empírica. Encare este repositório como um diário de bordo técnico. Considere isso como uma última esperança antes de formatar o PC. Use por sua conta e risco.
+
+[![Voltar ao Topo](https://img.shields.io/badge/⬆️_Voltar_ao_Topo-333333?style=for-the-badge)](#top)
