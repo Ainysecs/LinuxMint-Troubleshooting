@@ -10,7 +10,7 @@ O sistema de arquivos (ext4) monta a partição raiz (`/`) em modo somente leitu
 **Hardware Afetado:**
 - **CPU:** AMD Ryzen 7 7735HS (também relatado em séries 6000)
 - **iGPU:** Radeon 680M
-- **SSD:** NVMe Gen4 (Genérico/OEM)
+- **SSD:** Samsung PM9B1 (MZAL4256HBJD) / NVMe Gen4
 
 **Sintomas no Terminal:**
 ```bash
@@ -22,14 +22,16 @@ $ dmesg | grep -iE "nvme|ext4|error"
 [ 3.165304] EXT4-fs (nvme0n1p2): Remounting filesystem read-only
 ```
 
-## 🧠 Causa Raiz
+(Em casos mais graves, o terminal pode exibir I/O Error, Device not ready e reiniciar o sistema).
+
+### 🧠 Causa Raiz
 
 Trata-se de um conflito de gerenciamento de energia entre o kernel do Linux e o firmware do SSD NVMe, muito comum em processadores AMD recentes. 
 O kernel envia um comando para o SSD entrar em estado de baixa energia (APST / PCIe ASPM). O SSD "dorme" e não acorda a tempo (causando timeouts). Como medida de segurança para evitar corrupção massiva, o kernel do Linux remonta o sistema de arquivos como somente leitura. Se o sistema tentar gravar algo no exato momento do erro, a tabela de inodes se corrompe.
 
-## 🚑 Solução de Emergência
+### 🚑 Solução de Emergência
 
-Se você está preso no terminal (Recovery Mode) e não consegue gravar nada, é necessário reparar a corrupção do sistema de arquivos:
+Se você está [preso] no terminal (Recovery Mode) e não consegue gravar nada, é necessário reparar a corrupção do sistema de arquivos:
 
 1. Acesse o prompt de recuperação como root.
 2. Identifique o nome da sua partição raiz (geralmente nvme0n1p2).
@@ -43,7 +45,7 @@ Se você está preso no terminal (Recovery Mode) e não consegue gravar nada, é
    reboot
    ```
 
-## 🛡️ Solução de Prevenção
+## 🛡️ Solução de Prevenção (GRUB e Kernel)
 
 Para impedir que o SSD entre em modo de suspensão profunda e cause o erro novamente, adicione parâmetros de inicialização no GRUB para desativar o gerenciamento agressivo de energia:
 
@@ -55,31 +57,61 @@ Para impedir que o SSD entre em modo de suspensão profunda e cause o erro novam
    ```text
    GRUB_CMDLINE_LINUX_DEFAULT="quiet splash nvme_core.default_ps_max_latency_us=0 pcie_aspm=off"
    ```
-   * nvme_core.default_ps_max_latency_us=0: Desativa os estados de baixa latência do SSD NVMe.
-   * pcie_aspm=off: Desativa o Active State Power Management (ASPM) do PCIe.
+   · nvme_core.default_ps_max_latency_us=0: Desativa os estados de baixa latência do SSD NVMe.
+   · pcie_aspm=off: Desativa o Active State Power Management (ASPM) do PCIe.
 3. Salve o arquivo e atualize o GRUB:
    ```bash
    sudo update-grub
    ```
-4. Atualize o Kernel: Certifique-se de estar usando o kernel mais recente disponível para a sua distro (no Linux Mint, via Gerenciador de Atualizações > Kernels). Kernels 6.5+ possuem correções específicas para plataformas AMD Phoenix.
-5. **Verifique se o sistema voltou ao normal:** Após reiniciar, abra o terminal e tente criar um arquivo de teste:
+4. Atualize o Kernel: Certifique-se de estar usando o kernel mais recente disponível para a sua distro (no Linux Mint, via Gerenciador de Atualizações > Kernels). Kernels 6.5+ possuem correções específicas para plataformas AMD.
+
+### 🔄 Solução Definitiva (Firmware do SSD)
+
+Em alguns modelos (como o Samsung PM9B1), as configurações do GRUB não são suficientes. O SSD continua perdendo a conexão sob carga pesada (causando I/O Error e reinicializações). A solução definitiva é atualizar o firmware:
+
+1. Instale o fwupdmgr (se não estiver instalado) e verifique se há atualizações para o SSD:
    ```bash
-   touch /teste.txt
+   sudo fwupdmgr get-updates
    ```
+2. Se houver uma atualização de firmware disponível, instale-a:
+   ```bash
+   sudo fwupdmgr update
+   ```
+3. Reinicie o computador e não interrompa o processo (o firmware será gravado no hardware durante a inicialização).
+
+## ✅ Como testar se resolveu
+
+Após reiniciar, abra o terminal e tente criar um arquivo de teste:
+
+```bash
+touch /teste.txt
+```
+
+Se não aparecer a mensagem de erro, o sistema voltou ao normal. Para monitorar se o SSD ainda desconecta, rode:
+
+```bash
+sudo dmesg -w | grep -iE "nvme|I/O"
+```
+
+Se o terminal ficar vazio durante o uso pesado, o problema foi 100% resolvido.
 
 ## ⚠️ Boas Práticas
 
-* ❌ Evite usar "Suspender": Até que o bug seja 100% corrigido no kernel, desligue o notebook em vez de suspendê-lo.
-* ❌ Evite desligamentos forçados: Segurar o botão de power gera o "dirty bit", o que agrava a corrupção do disco.
-* 🔄 Atualize a BIOS: Fabricantes (Lenovo, Acer, Asus) lançaram atualizações de microcódigo (AGESA) que melhoram a estabilidade de energia.
+· ❌ Evite usar "Suspender": Até que o bug seja 100% corrigido no kernel, desligue o notebook em vez de suspendê-lo.
+· ❌ Evite desligamentos forçados: Segurar o botão de power gera o "dirty bit", o que agrava a corrupção do disco.
+· 🔄 Atualize a BIOS: Fabricantes (Lenovo, Acer, Asus) lançaram atualizações de microcódigo (AGESA) que melhoram a estabilidade de energia.
 
 ---
 
 ## 📚 Referências
-* [Arch Wiki - NVMe Power Management](https://wiki.archlinux.org/title/Solid_state_drive/NVMe#Power_Management)
-* [Kernel Bugzilla - AMD Ryzen 7000 NVMe Timeouts](https://bugzilla.kernel.org/)
-* [Discussões da comunidade Linux Mint sobre o hardware](https://forums.linuxmint.com/)
+
+· Arch Wiki - NVMe Power Management
+· Kernel Bugzilla - AMD Ryzen 7000 NVMe Timeouts
+· Discussões da comunidade Linux Mint sobre o hardware
 
 ---
 
-> Documentado por Ainysecs em 03/12/2026.
+> ⚠️ Aviso de Isenção de Responsabilidade (Disclaimer)
+> Eu não sou um engenheiro de sistemas ou técnico certificado. Os guias e soluções documentados aqui são baseados na minha experiência empírica. Encare este repositório como um diário de bordo técnico. Considere isso como uma última esperança antes de formatar o PC. Use por sua conta e risco.
+
+Documentado por Ainysecs em 03/12/2026.
